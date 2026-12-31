@@ -3,6 +3,7 @@ package com.veylora.exception;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -94,6 +95,21 @@ public class GlobalExceptionHandler {
                 HttpStatus.FORBIDDEN,
                 "ACCESS_DENIED",
                 "You do not have permission to access this resource.",
+                request.getRequestURI(),
+                null
+        );
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(
+            DataIntegrityViolationException ex,
+            HttpServletRequest request
+    ) {
+        log.warn("Database integrity constraint violation at {}: {}", request.getRequestURI(), ex.getMostSpecificCause().getMessage());
+        return buildResponse(
+                HttpStatus.CONFLICT,
+                "DATA_INTEGRITY_CONFLICT",
+                "The request conflicts with an existing record or database constraint.",
                 request.getRequestURI(),
                 null
         );

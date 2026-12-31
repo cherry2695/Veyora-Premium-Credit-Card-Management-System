@@ -65,7 +65,8 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/swagger-ui.html"
                         ).permitAll()
-                        // Actuator health & info
+                        // Actuator health & info + public database health check
+                        .requestMatchers(HttpMethod.GET, "/api/v1/health/database").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
                         // Admin endpoints strictly restricted to ADMIN role
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")

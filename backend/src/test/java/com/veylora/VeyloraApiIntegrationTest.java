@@ -423,4 +423,17 @@ class VeyloraApiIntegrationTest {
 
         assertTrue(virtualCardRepository.findByApplicationId(appId).isPresent());
     }
+
+    @Test
+    void databaseHealthEndpointReportsConnectedStatusWithoutLeakingSecrets() throws Exception {
+        mockMvc.perform(get("/api/v1/health/database"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"))
+                .andExpect(jsonPath("$.databaseConnection").value("CONNECTED"))
+                .andExpect(jsonPath("$.databaseName").isNotEmpty())
+                .andExpect(jsonPath("$.databaseServerStatus").value("RUNNING"))
+                .andExpect(jsonPath("$.password").doesNotExist())
+                .andExpect(jsonPath("$.username").doesNotExist())
+                .andExpect(jsonPath("$.url").doesNotExist());
+    }
 }
