@@ -1,241 +1,409 @@
-# VEYLORA – Premium Digital Credit Card Platform (Backend)
+# VEYORA
 
-Built by **Team NOVAS** using **Java 21 LTS**, **Spring Boot 3.4**, **Apache Maven**, **MySQL 8.0**, **Flyway**, **JWT Security**, **OpenAPI / Swagger UI**, and **Docker Compose**.
+### Premium Credit Card Management System
 
-> **Hackathon Demonstration Notice:** Eligibility rules, approval tiers (`PLATINUM` $40,000 / 500, `GOLD` $20,000 / 300, `VISA` $10,000 / 150), virtual credit cards, transactions, and rewards are demonstration features for hackathon evaluation—not real banking or payment-network integrations.
+**A modern digital platform for credit card applications, eligibility
+assessment, approval, and card management.**
 
----
+------------------------------------------------------------------------
 
-## 1. Technology Stack
+## Overview
 
-| Layer | Technology |
-|---|---|
-| Language & Runtime | Java 21 LTS |
-| Framework | Spring Boot 3.4.3 (Web, Data JPA, Security, Validation, Actuator) |
-| Build Tool | Apache Maven (with Maven Wrapper `mvnw` / `mvnw.cmd`) |
-| Database | MySQL 8.0 + Flyway migrations + Hibernate (`ddl-auto: validate`) |
-| Auth & Security | Spring Security, Stateless JWT (`jjwt` 0.12.6), BCrypt (cost 12), Token Revocation, Auth Rate Limiting |
-| API Docs | Springdoc OpenAPI / Swagger UI |
-| Testing | JUnit 5, Mockito, Spring Boot Test, MockMvc, H2 (test profile) |
-| Containerization | Docker (multi-stage build) & Docker Compose |
+**VEYORA** is a premium credit card management system designed to
+simplify the customer journey from account registration to credit card
+application and digital card management.
 
----
+The platform brings together customer authentication, application
+submission, credit assessment, approval mapping, card information, and
+customer profile management in one experience.
 
-## 2. Project Structure
+> **Project note:** The six card products described below are product
+> offerings; they are not six separate credit-assessment approval tiers.
+> Confirm feature availability against the current implementation.
 
-```text
-veyora-backend/
-├── .mvn/wrapper/                  # Maven wrapper properties
-├── mvnw / mvnw.cmd                # Maven wrapper scripts
-├── pom.xml                        # Dependencies & plugins
-├── Dockerfile                     # Multi-stage Java 21 build & runtime image
-├── docker-compose.yml             # MySQL 8.0 + Spring Boot backend orchestration
-├── .dockerignore
-├── .env.example                   # Environment variable template
-└── src/
-    ├── main/
-    │   ├── java/com/veylora/
-    │   │   ├── config/            # SecurityConfig, CorsConfig, OpenApiConfig, DataInitializer
-    │   │   ├── controller/        # REST controllers (/api/v1/**)
-    │   │   ├── dto/               # Request/Response DTOs per domain module
-    │   │   ├── entity/            # Normalized JPA entities
-    │   │   ├── enums/             # Domain enums
-    │   │   ├── exception/         # GlobalExceptionHandler & custom exceptions
-    │   │   ├── mapper/            # Entity ↔ DTO mapper
-    │   │   ├── repository/        # Spring Data JPA repositories
-    │   │   ├── security/          # JWT filter, service, rate limiter, auth handlers
-    │   │   ├── service/           # Business logic & transactional workflows
-    │   │   ├── util/              # Hashing, masking, reference generators
-    │   │   └── validation/        # Shared regex & validation utilities
-    │   └── resources/
-    │       ├── application.yml
-    │       ├── application-test.yml
-    │       └── db/migration/
-    │           ├── V1__init_schema.sql
-    │           └── V2__seed_data.sql
-    └── test/java/com/veylora/
-        ├── EligibilityServiceUnitTest.java
-        └── VeyloraApiIntegrationTest.java
+## Key Features
+
+-   User registration and sign-in.
+-   Customer profile management with user-specific information.
+-   Digital credit card application.
+-   Credit assessment based on configured project rules.
+-   Approval mapping and assessment outcomes.
+-   Six card product presentations: Platinum, Gold, Visa, Travel,
+    Lifestyle, and Business.
+-   Card information and management experience.
+-   PIN setup for supported workflows.
+-   Customer dashboard for profile, application, and card information.
+-   Responsive interface with light and dark themes.
+
+## Credit Assessment and Approval Mapping
+
+    Assessment score Outcome                           Credit limit
+  ------------------ ------------------------------- --------------
+                 500 Platinum                              \$40,000
+                 300 Gold                                  \$20,000
+                 150 Visa                                  \$10,000
+                  50 Additional documents required              ---
+
+The score-to-outcome mapping is separate from the six card products
+displayed in the user interface. Travel, Lifestyle, and Business are not
+additional approval tiers unless the business rules are explicitly
+extended.
+
+## Technology Stack
+
+The project has been described using the following technologies. Confirm
+versions and exact frontend libraries against the repository before
+publishing a release.
+
+  Area                Technology
+  ------------------- ---------------------------------------------------
+  Backend language    Java
+  Backend framework   Spring Boot
+  API style           REST APIs
+  Persistence         Spring Data JPA / Hibernate
+  Security            Spring Security and JWT (where configured)
+  Database            MySQL
+  Build tool          Maven
+  API testing         Postman
+  Source control      Git and GitHub
+  Frontend            Existing project frontend framework and libraries
+
+## Architecture
+
+VEYORA follows a layered backend design. The typical request flow is:
+
+``` text
+Frontend
+   |
+   v
+REST Controller
+   |
+   v
+Service Layer
+   |
+   v
+Repository Layer
+   |
+   v
+Relational Database
+   |
+   v
+API Response -> Frontend
 ```
 
----
+### Backend package responsibilities
 
-## 3. Official Hackathon Approval Tiers
+  Package / layer   Responsibility
+  ----------------- --------------------------------------------------
+  `config`          Application and framework configuration
+  `controller`      REST endpoint definitions and request handling
+  `dto`             API request and response models
+  `entity`          Database-mapped domain entities
+  `enums`           Fixed domain values and statuses
+  `exception`       Custom exceptions and centralized error handling
+  `mapper`          Conversion between entities and DTOs
+  `repository`      Database access through Spring Data
+  `security`        Authentication and authorization components
+  `service`         Application and business logic
+  `util`            Reusable helper functions
+  `validation`      Input validation rules
 
-| Tier | Min Score | Demo Credit Limit | Reward Points / $ | Cashback % |
-|---|---:|---:|---:|---:|
-| **PLATINUM** | 500 | $40,000 | 3x | 3% |
-| **GOLD** | 300 | $20,000 | 2x | 2% |
-| **VISA** | 150 | $10,000 | 1x | 1% |
-| Below 150 | 50 | None (`DOCUMENTS_REQUIRED`) | — | — |
+The actual package names and classes in the repository are the source of
+truth.
 
-### Configurable Eligibility Rules (Priority Order)
-1. `SALARY_GT_200K` (priority 10): Annual income > $200,000 USD → **500** (`PLATINUM`)
-2. `EXISTING_CARDS_GTE_2` (priority 20): Existing credit cards ≥ 2 → **300** (`GOLD`)
-3. `SALARY_50K_TO_200K` (priority 30): Annual income $50,000–$200,000 USD → **150** (`VISA`)
-4. `SALARY_LT_50K` (priority 40): Annual income < $50,000 USD → **50** (`DOCUMENTS_REQUIRED`)
+## Main User Workflow
 
----
-
-## 4. Database Design (`veylora_db`)
-
-Tables managed via Flyway (`V1__init_schema.sql` & `V2__seed_data.sql`):
-- `roles`, `users`, `user_roles`
-- `password_reset_tokens`, `revoked_tokens`
-- `credit_cards` (seeded with 5 lifestyle categories: `LIFESTYLE`, `SHOPPING`, `TRAVEL`, `CASHBACK`, `BUSINESS`)
-- `approval_tiers` (seeded with `PLATINUM`, `GOLD`, `VISA`)
-- `eligibility_rules`, `eligibility_assessments`
-- `credit_applications` (unique reference format `VEYLORA-APP-YYYY-0001`)
-- `virtual_cards` (masked display, SHA-256 token, BCrypt-hashed CVV & PIN)
-- `transactions` (simulated `PURCHASE`, `REFUND`, `PAYMENT` with pessimistic locking on balances)
-- `rewards`, `reward_rules`, `reward_transactions` (unique constraint prevents duplicate points per transaction)
-- `notifications`, `audit_logs`
-
-All monetary fields use `DECIMAL` / `BigDecimal` (no floating-point arithmetic).
-
----
-
-## 5. REST API Endpoints (`/api/v1`)
-
-### Auth
-- `POST /api/v1/auth/register` — Register a new user account
-- `POST /api/v1/auth/login` — Authenticate and receive JWT access token
-- `POST /api/v1/auth/logout` — Revoke current JWT token
-- `POST /api/v1/auth/forgot-password` — Generate reset token
-- `POST /api/v1/auth/reset-password` — Reset password using token
-- `POST /api/v1/auth/change-password` — Change password (authenticated)
-- `POST /api/v1/auth/pin/validate` — Validate first-time card PIN & document ID
-- `POST /api/v1/auth/pin/setup` — Configure permanent 4-digit PIN & activate virtual card
-
-### User
-- `GET /api/v1/users/me` — Get logged-in user profile
-- `PUT /api/v1/users/me` — Update logged-in user profile
-
-### Credit Card Catalog (Public)
-- `GET /api/v1/cards` — Paginated list & search (`?q=...&page=0&size=20`)
-- `GET /api/v1/cards/featured` — Featured cards
-- `GET /api/v1/cards/{id}` — Card details
-- `GET /api/v1/cards/{id}/benefits` — Card benefits
-- `GET /api/v1/cards/category/{category}` — Filter by category (`TRAVEL`, `SHOPPING`, `CASHBACK`, `LIFESTYLE`, `BUSINESS`)
-
-### Applications
-- `POST /api/v1/applications` — Submit new application (runs eligibility engine & auto-provisions virtual card when approved)
-- `GET /api/v1/applications` — Paginated application history
-- `GET /api/v1/applications/{id}` — Application details (owner only)
-- `GET /api/v1/applications/reference/{reference}` — Application details by reference number
-- `GET /api/v1/applications/reference/{reference}/approval` — Approval decision summary
-- `GET /api/v1/applications/{id}/status` — Status summary
-- `PUT /api/v1/applications/{id}` — Update permitted fields on pending applications
-- `POST /api/v1/applications/{id}/cancel` — Cancel a pending application
-
-### Eligibility
-- `POST /api/v1/eligibility/check` — Run deterministic eligibility check
-- `GET /api/v1/eligibility/history` — User's assessment history
-- `GET /api/v1/eligibility/assessment/{reference}` — Assessment explanation for an application
-- `GET /api/v1/eligibility/rules` — Active configurable rules (public)
-- `GET /api/v1/eligibility/tiers` — Active official approval tiers (public)
-
-### Virtual Cards
-- `GET /api/v1/virtual-cards` — List user's virtual cards (masked only; never exposes CVV/PIN/PAN)
-- `GET /api/v1/virtual-cards/{id}` — Virtual card details
-- `GET /api/v1/virtual-cards/reference/{reference}` — Card linked to application reference
-- `PATCH /api/v1/virtual-cards/{id}/activate` — Activate virtual card
-- `PATCH /api/v1/virtual-cards/{id}/block` — Block virtual card
-- `PATCH /api/v1/virtual-cards/{id}/unblock` — Unblock virtual card
-
-### Transactions (Simulated Demo Data)
-- `POST /api/v1/transactions` — Record simulated `PURCHASE`, `REFUND`, or `PAYMENT`
-- `GET /api/v1/transactions` — Paginated history with `?type=...&from=...&to=...`
-- `GET /api/v1/transactions/summary` — Total spending, credits, remaining limit, recent transactions
-- `GET /api/v1/transactions/{id}` — Transaction details
-
-### Rewards
-- `GET /api/v1/rewards` — Points & cashback balance
-- `GET /api/v1/rewards/history` — Paginated rewards ledger
-- `POST /api/v1/rewards/redeem` — Redeem points for demonstration cashback credit
-
-### Notifications
-- `GET /api/v1/notifications` — Paginated notifications
-- `GET /api/v1/notifications/unread` — Unread notifications
-- `PATCH /api/v1/notifications/{id}/read` — Mark one read
-- `PATCH /api/v1/notifications/read-all` — Mark all read
-
-### Dashboard
-- `GET /api/v1/dashboard` — Aggregated user dashboard payload
-
-### Admin (Requires `ROLE_ADMIN`)
-- `GET /api/v1/admin/users` & `GET /api/v1/admin/users/{id}`
-- `GET /api/v1/admin/applications` & `GET /api/v1/admin/applications/{id}`
-- `PATCH /api/v1/admin/applications/{id}/approve`
-- `PATCH /api/v1/admin/applications/{id}/reject`
-- `PATCH /api/v1/admin/applications/{id}/request-documents`
-- `PATCH /api/v1/admin/applications/{id}/status`
-- `GET /api/v1/admin/statistics`
-- `GET /api/v1/admin/transactions`
-- `POST /api/v1/admin/cards`, `PUT /api/v1/admin/cards/{id}`, `DELETE /api/v1/admin/cards/{id}`
-- `GET /api/v1/admin/eligibility-rules`, `PUT /api/v1/admin/eligibility-rules/{id}`
-- `GET /api/v1/admin/approval-tiers`, `PUT /api/v1/admin/approval-tiers/{id}`
-- `GET /api/v1/admin/audit-logs`
-- `POST /api/v1/admin/notifications`
-
----
-
-## 6. Running with Docker Compose
-
-From the **repository root** (`Veyora-Premium-Credit-Card-Management-System/`):
-
-1. Copy the root environment template and set strong passwords & a 32+ character `JWT_SECRET`:
-   ```bash
-   cp .env.example .env
-   ```
-2. Build and start MySQL 8.0 and the Spring Boot backend:
-   ```bash
-   docker compose up --build
-   ```
-3. Useful URLs once healthy:
-   - Backend base URL: `http://localhost:8080`
-   - Swagger UI: `http://localhost:8080/swagger-ui/index.html`
-   - Health Check: `http://localhost:8080/actuator/health`
-4. Stop / restart:
-   ```bash
-   docker compose down
-   docker compose up -d
-   docker compose down -v   # Also removes the MySQL data volume
-   ```
-
----
-
-## 7. Building & Testing with Maven
-
-```bash
-# Run unit & integration tests (uses H2 in MySQL compatibility mode)
-./mvnw clean test
-
-# Full build & package
-./mvnw clean install
+``` text
+Create Account
+     |
+     v
+Sign In
+     |
+     v
+Complete Credit Card Application
+     |
+     v
+Submit Applicant Information
+     |
+     v
+Credit Assessment
+     |
+     v
+Approval Outcome
+     |
+     +---- Score 500 -> Platinum
+     |
+     +---- Score 300 -> Gold
+     |
+     +---- Score 150 -> Visa
+     |
+     +---- Score 50  -> Additional Documents Required
+     |
+     v
+Card Issuance (when approved and supported)
+     |
+     v
+PIN Setup (when supported)
+     |
+     v
+Customer Dashboard
 ```
 
-On Windows PowerShell:
-```powershell
-.\mvnw.cmd clean install
+## Repository Structure
+
+A typical repository layout is shown below. Adjust this tree to match
+the checked-in repository.
+
+``` text
+VEYORA/
+├── frontend/                 # Frontend application
+├── backend/                  # Spring Boot application
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/         # Application source code
+│   │   │   └── resources/    # Configuration and resources
+│   │   └── test/             # Backend tests
+│   ├── pom.xml               # Maven configuration
+│   └── mvnw / mvnw.cmd       # Maven wrapper, if included
+├── README.md
+└── .gitignore
 ```
 
----
+Do not commit generated build output, local environment files,
+credentials, or personal data.
 
-## 8. React Frontend Integration
+## Prerequisites
 
-The frontend in `../frontend` is configured via `.env`:
+Install the tools required by the actual project:
 
-```env
-VITE_API_BASE_URL=http://localhost:8080/api/v1
-VITE_USE_MOCK_API=false
+-   Git
+-   Java Development Kit (JDK) version configured by the backend project
+-   Maven, or use the included Maven Wrapper
+-   MySQL Server
+-   Node.js and npm only if the frontend uses a Node-based toolchain
+
+Check `pom.xml`, frontend package manifests, and project configuration
+for exact versions.
+
+## Getting Started
+
+### 1. Clone the repository
+
+``` bash
+git clone <YOUR_GITHUB_REPOSITORY_URL>
+cd <YOUR_PROJECT_DIRECTORY>
 ```
 
-Start the frontend:
-```bash
-cd ../frontend
+Replace the placeholders with the actual repository URL and directory
+name.
+
+### 2. Configure the database
+
+1.  Start your MySQL server.
+2.  Create the database configured by the backend.
+3.  Set the database URL, username, and password in local configuration
+    or environment variables.
+4.  Confirm the configured database name and credentials match your
+    local setup.
+
+Example configuration shape (use your actual property names):
+
+``` properties
+spring.datasource.url=${DB_URL}
+spring.datasource.username=${DB_USERNAME}
+spring.datasource.password=${DB_PASSWORD}
+```
+
+Never commit real database passwords, API keys, JWT signing secrets, or
+other credentials.
+
+### 3. Configure and run the backend
+
+Open a terminal in the backend directory.
+
+Using the Maven Wrapper on Windows:
+
+``` powershell
+.\mvnw.cmd spring-boot:run
+```
+
+Using the Maven Wrapper on macOS/Linux:
+
+``` bash
+./mvnw spring-boot:run
+```
+
+If the project does not include the Maven Wrapper, use installed Maven:
+
+``` bash
+mvn spring-boot:run
+```
+
+The backend port is determined by application configuration. Check
+`application.properties` or `application.yml`; do not assume it is
+`8080`.
+
+### 4. Configure and run the frontend
+
+Open a separate terminal in the frontend directory.
+
+Use the commands defined by the frontend project's package manifest. For
+a Node-based frontend, the common sequence is:
+
+``` bash
 npm install
 npm run dev
 ```
 
-CORS is preconfigured for `http://localhost:5173`, `http://127.0.0.1:5173`, and `http://localhost:3000`.
+If the project uses a different frontend setup, follow its existing
+scripts and setup instructions.
+
+### 5. Verify the application
+
+-   Confirm the backend starts without errors.
+-   Confirm the database connection succeeds.
+-   Confirm the frontend starts successfully.
+-   Verify that the frontend API base URL points to the running backend.
+-   Register a test account and sign in.
+-   Submit a test application using non-real test data.
+-   Verify the assessment result and approval mapping.
+-   Confirm the profile belongs to the currently authenticated account.
+-   Test logout and sign in with a second test account.
+-   Verify protected endpoints reject unauthenticated requests.
+
+## API Documentation
+
+VEYORA uses REST APIs for frontend-backend communication.
+
+If OpenAPI / Springdoc is configured, the documentation is commonly
+available at:
+
+``` text
+http://localhost:<BACKEND_PORT>/swagger-ui/index.html
+```
+
+The OpenAPI specification is commonly available at:
+
+``` text
+http://localhost:<BACKEND_PORT>/v3/api-docs
+```
+
+Replace `<BACKEND_PORT>` with the configured port. These routes are
+available only when the corresponding dependency and configuration are
+present.
+
+For each endpoint, document its HTTP method and route, purpose,
+authentication requirement, request parameters and body, successful
+response, error responses, and example requests and responses.
+
+## Security Notes
+
+-   Store passwords using secure password hashing; never store
+    plain-text passwords.
+-   Keep JWT signing secrets and database credentials outside source
+    control.
+-   Enforce authorization on the backend, not only in the frontend.
+-   Derive the current user from the authenticated security context for
+    user-specific data.
+-   Ensure users can access only their own profile, applications, and
+    cards.
+-   Do not expose full identity-document numbers, passwords, PINs, or
+    tokens in API responses or logs.
+-   Use fictional test data during development and demonstrations.
+-   Use HTTPS in deployed environments.
+
+## Testing Checklist
+
+-   [ ] Backend builds successfully.
+-   [ ] Backend starts and connects to the database.
+-   [ ] Frontend builds and starts successfully.
+-   [ ] Registration works.
+-   [ ] Login and logout work.
+-   [ ] Each account sees only its own profile.
+-   [ ] Application submission is persisted.
+-   [ ] Credit assessment returns the expected configured outcome.
+-   [ ] Approval mapping matches the table in this README.
+-   [ ] Approved-card workflow works as implemented.
+-   [ ] PIN setup works, if enabled.
+-   [ ] Six card product presentations render correctly.
+-   [ ] Card detail navigation works for each supported product.
+-   [ ] Protected APIs reject unauthenticated requests.
+-   [ ] No known browser-console or backend runtime errors remain.
+
+## Troubleshooting
+
+  -----------------------------------------------------------------------
+  Problem                             Checks
+  ----------------------------------- -----------------------------------
+  Backend does not start              Check JDK version, Maven output,
+                                      application configuration, and port
+                                      conflicts.
+
+  Database connection fails           Check MySQL status, database name,
+                                      credentials, URL, and driver
+                                      dependency.
+
+  Frontend cannot reach backend       Check backend status, API base URL,
+                                      CORS configuration, and browser
+                                      network errors.
+
+  Unauthorized API response           Check token creation, token expiry,
+                                      Authorization header, and security
+                                      filter configuration.
+
+  Incorrect profile appears           Check authenticated-user
+                                      identification, profile API
+                                      response, and stale frontend
+                                      state/cache.
+
+  Swagger page is unavailable         Check whether Springdoc is included
+                                      and whether the configured
+                                      documentation route is correct.
+  -----------------------------------------------------------------------
+
+## Development Guidelines
+
+-   Preserve the existing architecture and API contracts unless a
+    deliberate change is required.
+-   Keep controllers focused on HTTP request handling.
+-   Place business rules in services.
+-   Use repositories for persistence.
+-   Use DTOs for API input and output.
+-   Validate incoming data on the backend.
+-   Handle errors consistently.
+-   Add tests when changing business logic or security-sensitive code.
+-   Update this README when setup commands, endpoints, or workflows
+    change.
+
+## Contributing
+
+1.  Create a feature branch.
+2.  Make focused changes.
+3.  Run relevant backend and frontend checks.
+4.  Review the diff and ensure no secrets or generated files are
+    included.
+5.  Commit with a clear message.
+6.  Open a pull request describing the change and its tests.
+
+## Project Information
+
+  Field              Details
+  ------------------ ---------------------------------------
+  Project            VEYORA
+  Description        Premium Credit Card Management System
+  Project category   FinTech / Financial Technology
+  Event              HCL Hackathon
+  Repository         Add GitHub repository URL
+  Maintainers        Add team or contributor names
+
+------------------------------------------------------------------------
+
+```{=html}
+<p align="center">
+```
+`<strong>`{=html}VEYORA`</strong>`{=html}`<br/>`{=html}
+`<em>`{=html}Simplifying the digital credit card
+experience.`</em>`{=html}
+```{=html}
+</p>
+```
