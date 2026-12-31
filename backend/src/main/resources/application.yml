@@ -1,0 +1,74 @@
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+
+spring:
+  application:
+    name: veylora-backend
+
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:veylora_db}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${DB_USERNAME:veylora_user}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 15
+      minimum-idle: 5
+      connection-timeout: 20000
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+        type:
+          preferred_instant_jdbc_type: TIMESTAMP
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui/index.html
+    operations-sorter: method
+    tags-sorter: alpha
+
+veylora:
+  jwt:
+    secret: ${JWT_SECRET:VeyloraLocalDevelopmentSecretKeyMustBeAtLeast32CharsLong2026!}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+    issuer: veylora-platform
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000}
+  rate-limit:
+    auth-requests-per-minute: ${AUTH_RATE_LIMIT_PER_MIN:30}
+  admin:
+    seed-enabled: ${ADMIN_SEED_ENABLED:false}
+    seed-email: ${ADMIN_SEED_EMAIL:admin@veylora.local}
+    seed-password: ${ADMIN_SEED_PASSWORD:}
+    seed-name: ${ADMIN_SEED_NAME:VEYLORA Administrator}
+
+logging:
+  level:
+    root: INFO
+    com.veylora: INFO
+    org.springframework.security: WARN
