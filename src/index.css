@@ -1,0 +1,173 @@
+@import "tailwindcss";
+@import "./styles/tokens.css";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: #07080d;
+    color: #ffffff;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+}
+
+/* Smooth infinite idle floating animations for the 3D background tiles */
+@keyframes float-gift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-10deg);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) rotate(-7.5deg);
+  }
+}
+
+@keyframes float-plane {
+  0%, 100% {
+    transform: translate3d(0, -6px, 0) rotate(11deg);
+  }
+  50% {
+    transform: translate3d(0, 10px, 0) rotate(13.5deg);
+  }
+}
+
+@keyframes float-bag {
+  0%, 100% {
+    transform: translate3d(0, 5px, 0) rotate(-8deg);
+  }
+  50% {
+    transform: translate3d(0, -11px, 0) rotate(-5.5deg);
+  }
+}
+
+/* Subtle breathing hover-bob for the 5 credit cards (matches video idle frames) */
+@keyframes card-bob-center {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes card-bob-inner {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+@keyframes card-bob-outer {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4.5px, 0);
+  }
+}
+
+/* Subtle ambient halo pulse behind the flagship Travel card */
+@keyframes glow-pulse {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.96;
+    transform: scale(1.045);
+  }
+}
+
+.animate-float-gift {
+  animation: float-gift 4.2s ease-in-out infinite;
+}
+
+.animate-float-plane {
+  animation: float-plane 4.6s ease-in-out infinite;
+}
+
+.animate-float-bag {
+  animation: float-bag 3.9s ease-in-out infinite;
+}
+
+.animate-card-bob-center {
+  animation: card-bob-center 4.4s ease-in-out infinite;
+}
+
+.animate-card-bob-inner-left {
+  animation: card-bob-inner 4.8s ease-in-out 0.35s infinite;
+}
+
+.animate-card-bob-inner-right {
+  animation: card-bob-inner 4.8s ease-in-out 0.7s infinite;
+}
+
+.animate-card-bob-outer-left {
+  animation: card-bob-outer 5.2s ease-in-out 0.5s infinite;
+}
+
+.animate-card-bob-outer-right {
+  animation: card-bob-outer 5.2s ease-in-out 1.05s infinite;
+}
+
+.animate-glow-pulse {
+  animation: glow-pulse 5.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-gift,
+  .animate-float-plane,
+  .animate-float-bag,
+  .animate-card-bob-center,
+  .animate-card-bob-inner-left,
+  .animate-card-bob-inner-right,
+  .animate-card-bob-outer-left,
+  .animate-card-bob-outer-right,
+  .animate-glow-pulse {
+    animation: none !important;
+  }
+}
+
+/* Custom scrollbar hiding for horizontal card scroll on small mobile viewports */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Realistic brushed-glass metallic highlight sheen around each credit card */
+.card-glass-rim {
+  box-shadow:
+    inset 0 1.25px 0 0 rgba(255, 255, 255, 0.5),
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.22),
+    inset -1px 0 0 0 rgba(255, 255, 255, 0.14),
+    0 24px 60px rgba(0, 0, 0, 0.58);
+}
+
+/* Frosted dark glass icon tiles flanking the headline */
+.floating-glass-tile {
+  background: linear-gradient(
+    145deg,
+    rgba(24, 29, 44, 0.78) 0%,
+    rgba(10, 12, 20, 0.84) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
+    0 20px 44px rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}

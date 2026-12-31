@@ -1,0 +1,56 @@
+:root {
+  /* Core VEYORA Design Tokens */
+  --veyora-bg-primary: #080a10;
+  --veyora-bg-secondary: #10131e;
+  --veyora-surface-card: #151a29;
+  --veyora-surface-elevated: #1b2133;
+
+  --veyora-blue: #147bff;
+  --veyora-cyan: #08b9f5;
+  --veyora-purple: #7447ff;
+  --veyora-pink: #b64eff;
+
+  --veyora-text-primary: #ffffff;
+  --veyora-text-secondary: #a7adbf;
+  --veyora-text-muted: #788096;
+
+  --veyora-success: #22c58b;
+  --veyora-warning: #f5ad4e;
+  --veyora-error: #f06475;
+
+  --veyora-border-subtle: rgba(255, 255, 255, 0.08);
+  --veyora-border-strong: rgba(255, 255, 255, 0.16);
+
+  --veyora-gradient-primary: linear-gradient(90deg, #147bff 0%, #08b9f5 46%, #7447ff 100%);
+  --veyora-gradient-hero: linear-gradient(90deg, #00c2ff 0%, #1c7eff 42%, #6d58ff 72%, #b056ff 100%);
+  --veyora-gradient-cta: linear-gradient(95deg, #147bff 0%, #5b54ff 58%, #8f47ff 100%);
+
+  --veyora-radius-card: 22px;
+  --veyora-radius-panel: 18px;
+  --veyora-radius-input: 12px;
+  --veyora-radius-pill: 9999px;
+}
+
+/* Shared reusable premium glass surface */
+.veyora-panel {
+  background: linear-gradient(160deg, rgba(21, 26, 41, 0.92) 0%, rgba(16, 19, 30, 0.96) 100%);
+  border: 1px solid var(--veyora-border-subtle);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 24px 60px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.veyora-elevated {
+  background: var(--veyora-surface-elevated);
+  border: 1px solid var(--veyora-border-subtle);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.veyora-gradient-text {
+  background-image: var(--veyora-gradient-hero);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
